@@ -170,6 +170,14 @@ html,body{overflow:hidden}
 .word.fz{filter:blur(14px);transition:filter .45s}.word{transition:filter .45s}
 .app.kb .top{max-height:0;opacity:0;margin:-6px 0;overflow:hidden;pointer-events:none;padding:0;border:0}.top{max-height:70px;transition:max-height .35s ease,opacity .25s ease,margin .35s ease}
 .app.kb .lvb,.app.kb .subt{max-height:0;opacity:0;margin:0;overflow:hidden}
+.lvb{flex-direction:column;gap:5px}.lvbar{display:flex;gap:4px;height:8px}.lvbar i{flex:1;position:relative;overflow:hidden;border-radius:6px;background:var(--bd)}.lvbar i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);min-width:0;background:var(--c);border-radius:6px;animation:grow 1s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 0 10px var(--c)}
+.lvlb{display:flex}.lvlb span{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mu);transition:color .3s}.lvlb em{font-style:normal;font-weight:600;font-size:11px;margin-left:4px;opacity:.8}.lvlb span.cur{color:var(--c)}
+
+.av{width:34px!important;height:34px!important;background:radial-gradient(circle at 30% 28%,#fff9,transparent 45%),linear-gradient(135deg,#5e8bff,#30b0c7)!important}
+.av i{top:13px!important;width:5px!important;height:7px!important}.av i:nth-child(1){left:9px!important}.av i:nth-child(2){right:9px!important}.av u{border-color:#5e8bff!important;inset:-4px!important}
+.coach{padding:9px 12px!important;gap:10px!important;border-radius:18px!important}.bub b{font-size:11px!important}.bub p{font-size:14.5px!important;line-height:1.35!important}
+.mm{display:flex;align-items:center;gap:9px;flex:none;font-size:14px;font-weight:600;color:var(--mu);min-height:30px}.mm .av{width:26px!important;height:26px!important;flex:none}.mm .av i{top:10px!important;width:4px!important;height:6px!important}.mm .av i:nth-child(1){left:7px!important}.mm .av i:nth-child(2){right:7px!important}.mm .av u{display:none}
+.mm span.pop{animation:kpop .45s;color:var(--tx)}
 </style></head>
 <body>
 <div class="app">
@@ -3092,7 +3100,7 @@ function renderG(m,dk){
   if(ss.stage==='teach'){
     const gw=gGroups(ss)[ss.gi],n=gw.length,i=Math.min(ss.ti||0,n-1),w=gw[i],x=WM[w],fs=Math.round(Math.min(72,300/(w.length*.58)));
     const exs=x.s.map((s,k)=>`<div class="s"><div class="sx"><div class="e">${hl(s[0])}</div><div class="t">${s[1]}</div></div><button class="pl pill" data-k="${k}">${P.pl}Dinle</button></div>`).join('');
-    card(`${meta('GRUP '+(ss.gi+1)+'/'+ss.groups.length+' · KELİME '+(i+1)+'/'+n)}<div class="pgx"><i style="width:${(i+1)/n*100}%"></i></div><div class="hero"><div><div class="word" style="font-size:${fs}px">${w}</div><div class="cap">${IPA[w]?'/'+IPA[w]+'/ · ':''}${x.lv}</div></div><button class="circ spk" id="sp">${P.spk}</button></div><div class="mid"><div class="lb">Türkçe anlamı</div><div class="mv on" style="margin-top:6px">${x.t}</div></div><div class="ex"><div class="lb">Günlük hayattan örnekler</div>${exs}</div>${colH(w)}${famH(w)}<div style="text-align:center"><button class="mic pill" id="gmic"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Sen söyle</button><div class="sc" id="gpr" style="margin-top:6px">Dinle, sonra sen söyle.</div></div>`);
+    card(`${meta('GRUP '+(ss.gi+1)+'/'+ss.groups.length+' · KELİME '+(i+1)+'/'+n)}<div class="pgx"><i style="width:${(i+1)/n*100}%"></i></div>${mmH('Kelimeyi dinle, anlamına bak, örnek cümleleri oku.')}<div class="hero"><div><div class="word" style="font-size:${fs}px">${w}</div><div class="cap">${IPA[w]?'/'+IPA[w]+'/ · ':''}${x.lv}</div></div><button class="circ spk" id="sp">${P.spk}</button></div><div class="mid"><div class="lb">Türkçe anlamı</div><div class="mv on" style="margin-top:6px">${x.t}</div></div><div class="ex"><div class="lb">Günlük hayattan örnekler</div>${exs}</div>${colH(w)}${famH(w)}<div style="text-align:center"><button class="mic pill" id="gmic"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Sen söyle</button><div class="sc" id="gpr" style="margin-top:6px">Dinle, sonra sen söyle.</div></div>`);
     dk.innerHTML=`<button class="rd pill" id="gpv" aria-label="Önceki">${P.l}</button>${big('gtn',i<n-1?'Sonraki kelime':'Eşleştirmeye geç','like')}`;
     $('sp').onclick=()=>say(w);sayA(w);$('gmic').onclick=()=>gMic(w,$('gpr'));m.querySelectorAll('.pl').forEach(b=>b.onclick=()=>say(x.s[b.dataset.k][0].replace(/[\[\]]/g,'')));
     $('gpv').onclick=()=>{if(i>0){ss.ti=i-1;save();render()}else toast('Bu ilk kelime')};
@@ -3144,7 +3152,7 @@ function gEx(m,dk){
   const A=[...(e.a||'')],isA=c=>/[a-z0-9]/i.test(c),al=A.filter(isA).length;
   const slots=(val,st,full)=>{let k=0,hn=0;return A.map(c=>isA(c)?(()=>{const i=hn++,v=val[k++];return `<span class="lt ${st} ${!full&&!v&&e.t==='half'&&i%2===0?'hn':''}">${full?c:(v||(e.t==='half'&&i%2===0?c:''))}</span>`})():c===' '?'<span class="lt sp"></span>':`<span class="lt pu ${st}">${c}</span>`).join('')};
   const body=e.t==='scr'?`<div class="lets" id="gl"></div><div class="stls" id="gt"></div>`:typed?`<div class="lets" ${e.t==='trtype'?'style="display:none" ':''}id="gl">${slots('','')}</div><input class="inp" id="gi" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${e.t==='trtype'?'Türkçesini yaz':'Buraya yaz'}">`:`<div class="opts">${e.o.map((o,i)=>`<button class="opt" data-i="${i}">${o.k}</button>`).join('')}</div>`;
-  m.innerHTML=`<div class="card gc"><div class="meta"><span>${gd?'GÜNLÜK TEKRAR':ss.stage==='carry'?'ESKİ KELİMELER · TEKRAR':fo?'ODAK TURU':rev?'TEKRAR '+(ss.step+1)+'/3':'ÖĞRENİYORUZ'}</span><span>${prog}</span></div><div class="pgx"><i style="width:${pc}%"></i></div><div class="gq"><div class="lb">${tp}</div>${q}</div>${body}<div class="fb" id="fb"></div></div>`;
+  m.innerHTML=`<div class="card gc"><div class="meta"><span>${gd?'GÜNLÜK TEKRAR':ss.stage==='carry'?'ESKİ KELİMELER · TEKRAR':fo?'ODAK TURU':rev?'TEKRAR '+(ss.step+1)+'/3':'ÖĞRENİYORUZ'}</span><span>${prog}</span></div><div class="pgx"><i style="width:${pc}%"></i></div>${mmH(MM[e.t]||'')}<div class="gq"><div class="lb">${tp}</div>${q}</div>${body}<div class="fb" id="fb"></div></div>`;
   const setNext=on=>{dk.innerHTML=`<button class="big pill like" id="gnx" ${on?'':'disabled'}><span>Devam</span></button>`;$('gnx').onclick=gNext};
   const fin=ok=>{if(gr)return;gr={ok};const w=e.w;touch();gRec(e.t,w,ok);
     if(gd){const l=G.L[w]||{b:0};if(ok){if(!ss.wrong[w]){l.b=Math.min(5,l.b+1);l.d=Date.now()+LI[l.b]*DAY;if(l.b>=3){if(!K.includes(w))K.push(w);U=U.filter(a=>a!==w)}}}else{l.b=0;l.d=Date.now()+DAY}G.L[w]=l}
@@ -3153,7 +3161,7 @@ function gEx(m,dk){
     else if(ok)ss.cnt[w]=(ss.cnt[w]||0)+1;else{ss.cnt[w]=Math.max(0,(ss.cnt[w]||0)-1);ss.lw[w]=(ss.lw[w]||0)+1;if(ss.lw[w]>=3)addMiss(w)}
     ss.last=w;save();const f=$('fb');f.className='fb '+(ok?'g':'r');
     f.innerHTML=(ok?'✓ Doğru! ':'✗ Doğrusu: ')+`<b>${x.w}</b> = ${x.t}`+(e.t==='cloze'?`<div class="t">${hl(e.s[0])}</div>`:(ok?'':`<div class="t">${hl(x.s[0][0])}</div>`));
-    setNext(true);say(x.w)};
+    setNext(true);say(x.w);{const mmE=$('mm');if(mmE){mmE.textContent=ok?rnd(PRA):rnd(ENC);mmE.classList.remove('pop');void mmE.offsetWidth;mmE.classList.add('pop')}}};
   $('gsp')&&($('gsp').onclick=()=>say(x.w));if(['mc_en_tr','copy','half','scr','trtype'].includes(e.t))sayA(x.w);
   if(typed){const gi=$('gi'),gl=$('gl'),val=()=>nz(gi.value).replace(/ /g,'');let tries=0,lastBad='';
     const ev=force=>{if(gr)return;const v0=gi.value,v=nz(v0);if(!v)return;const ok=e.t==='trtype'?trOk(v0,x.t):(v===nz(e.a)||v===nz(x.w));
@@ -3301,7 +3309,7 @@ function mUI(m,dk){const g=mg,n=g.ws.length;
   if(g.fin){m.innerHTML=`<div class="card gc"><div class="meta"><span>${g.title}</span><span>TAMAM</span></div><div class="gmid"><div class="gt">${g.err?g.err+' hata yaptın':'Hatasız!'}</div><div class="sc">${n} kelimeyi eşleştirdin. Hata yaptığın kelimeleri sonraki sorularda daha dikkatli oku.</div></div></div>`;dk.innerHTML=`<button class="big pill like" id="mok"><span>Devam</span></button>`;$('mok').onclick=()=>g.cb(g.err);return}
   const btn=(w,side)=>{const dn=g.done.includes(w),sl=g.sel&&g.sel.side===side&&g.sel.w===w,bd=g.bad&&((g.bad.a.side===side&&g.bad.a.w===w)||(g.bad.b.side===side&&g.bad.b.w===w));
     return `<button class="mt ${dn?'ok':''} ${sl?'sel':''} ${bd?'bad':''}" data-s="${side}" data-w="${w}" ${dn?'disabled':''}>${side==='L'?w:WM[w].t}</button>`};
-  m.innerHTML=`<div class="card gc"><div class="meta"><span>${g.title}</span><span>${g.done.length} / ${n}</span></div><div class="pgx"><i style="width:${g.done.length/n*100}%"></i></div><div class="gq" style="margin:0"><div class="lb">Aynı anlama gelenleri eşleştir</div></div><div class="mcols"><div class="mcol">${g.L.map(w=>btn(w,'L')).join('')}</div><div class="mcol">${g.R.map(w=>btn(w,'R')).join('')}</div></div><div class="sc" style="text-align:center">Önce bir kelimeye, sonra Türkçesine dokun.</div></div>`;
+  m.innerHTML=`<div class="card gc"><div class="meta"><span>${g.title}</span><span>${g.done.length} / ${n}</span></div><div class="pgx"><i style="width:${g.done.length/n*100}%"></i></div>${mmH(g.err?'Acele etme, bir daha dene.':'Eşleri bul. Her doğru eşleşmede kelimeyi duyacaksın.')}<div class="gq" style="margin:0"><div class="lb">Aynı anlama gelenleri eşleştir</div></div><div class="mcols"><div class="mcol">${g.L.map(w=>btn(w,'L')).join('')}</div><div class="mcol">${g.R.map(w=>btn(w,'R')).join('')}</div></div><div class="sc" style="text-align:center">Önce bir kelimeye, sonra Türkçesine dokun.</div></div>`;
   dk.innerHTML='';
   m.querySelectorAll('.mt').forEach(b=>b.onclick=()=>{if(g.bad)return;const side=b.dataset.s,w=b.dataset.w;
     if(side==='L')say(w);
@@ -3395,15 +3403,18 @@ function gMiss(m,dk){const t=ds0(),y=dkey(new Date(Date.now()-DAY)),wk=weekMon()
   dk.innerHTML=parts.join('');
   if($('gbk'))$('gbk').onclick=()=>{gv='home';render()};if($('tks'))$('tks').onclick=gStartTk;
   m.querySelectorAll('.fl button').forEach(b=>b.onclick=()=>{mflt=b.dataset.f;render()});m.querySelectorAll('.pl').forEach(b=>b.onclick=()=>say(b.dataset.w))}
-const BSUB=[['plan','Program'],['free','Hedef'],['tk','Takılanlar']];
+const BSUB=[['plan','Program'],['tk','Takılanlar']];
 function inFocus(){if(view==='pat')return qv==='les';if(view!=='goal'||gv!=='home')return false;if(gd&&G.ds)return G.ds.stage!=='dfin';return !!(G.ss&&['sort','intro','teach','match','focus','learn','carry','review'].includes(G.ss.stage))}
 
 
 const LVL5=['A1','A2','B1','B2','C1'],LC={A1:'#34c759',A2:'#30b0c7',B1:'#5e8bff',B2:'#ff9f0a',C1:'#bf5af2'};
 function lvStat(){const r=LVL5.map(l=>({l,t:0,k:0})),ix={};r.forEach((o,i)=>ix[o.l]=i);W.forEach(x=>{const i=ix[LV[x.w]];if(i!==undefined)r[i].t++});K.forEach(w=>{const i=ix[LV[w]];if(i!==undefined)r[i].k++});r.forEach(o=>o.p=o.t?Math.round(o.k/o.t*100):0);return r}
 function autoLvl(){const c=lvStat().find(o=>o.t&&o.p<80);return c?c.l:'C1'}
-function renderLvb(){const el=$('lvb');if(!el)return;const s=lvStat(),k=s.map(o=>o.p).join();if(el.dataset.k===k+lvl)return;el.dataset.k=k+lvl;el.innerHTML=s.map(o=>`<div class="lvi ${o.l===lvl?'cur':''}" style="--c:${LC[o.l]};--p:${o.p}%"><b>${o.l}</b><span>%${o.p}</span></div>`).join('')}
+function renderLvb(){const el=$('lvb');if(!el)return;const s=lvStat(),k=s.map(o=>o.p).join();if(el.dataset.k===k+lvl)return;el.dataset.k=k+lvl;el.innerHTML=`<div class="lvbar">${s.map(o=>`<i style="--c:${LC[o.l]};--p:${o.p}%"></i>`).join('')}</div><div class="lvlb">${s.map(o=>`<span class="${o.l===lvl?'cur':''}" style="--c:${LC[o.l]}">${o.l}<em>%${o.p}</em></span>`).join('')}</div>`}
 const gre=()=>{const h=new Date().getHours();return h>=5&&h<11?'Günaydın':h<18?'Merhaba':h<23?'İyi akşamlar':'İyi geceler'};
+const MM={mc_en_tr:'Anlamını bul.',mc_tr_en:'İngilizcesini seç.',copy:'Bakarak yaz, aklında tutmaya çalış.',scr:'Harfleri sıraya diz.',half:'Eksik harfleri tamamla.',type:'Şimdi hatırlayarak yaz.',cloze:'Cümleye uyan kelimeyi bul.',trtype:'Türkçesini yaz.'};
+const PRA=['Harika!','Aferin sana!','Böyle devam!','Çok iyi!','Tam isabet!'],ENC=['Sorun değil, tekrar karşına çıkacak.','Olur böyle, bir dahaki sefere.','Doğrusuna bak, aklında kalır.'];
+const mmH=txt=>`<div class="mm"><div class="av s"><i></i><i></i></div><span id="mm">${txt}</span></div>`;
 const coachH=id=>`<div class="coach"><div class="av"><i></i><i></i><u></u></div><div class="bub"><b>Mentor</b><p id="${id}"></p></div></div>`;
 let twt=0,twk='';
 function tw(id,txt,key){const el=$(id);if(!el)return;const my=++twt;if(key&&key===twk||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=txt;return}twk=key||'';el.classList.add('typing');let i=0;(function s(){if(my!==twt||!document.body.contains(el))return;i+=1;el.textContent=txt.slice(0,i);if(i<txt.length)setTimeout(s,14+Math.random()*20);else el.classList.remove('typing')})()}
