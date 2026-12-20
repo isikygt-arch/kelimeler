@@ -2780,13 +2780,17 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTi
 const vScore=v=>{let s=0;const n=v.name;if(/^en[-_]US/i.test(v.lang))s+=50;else if(/^en/i.test(v.lang))s+=20;else return -999;if(/Premium/i.test(n))s+=60;else if(/Enhanced|Gelişmiş/i.test(n))s+=40;if(/Siri/i.test(n))s+=35;if(/Ava|Evan|Nathan|Zoe|Allison|Samantha|Susan|Tom|Nicky/i.test(n))s+=10;if(/Eloquence|Bad News|Bells|Boing|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Albert|Fred|Junior|Kathy|Ralph|Grandma|Grandpa|Flo\b|Reed|Rocko|Sandy|Shelley|Eddy/i.test(n))s-=100;return s};
 let KV='';try{KV=localStorage.getItem('kv')||''}catch(e){}
 const bestV=()=>{if(!V.length)loadV();if(KV){const f=V.find(x=>x.name===KV);if(f)return f}return V.slice().sort((a,b)=>vScore(b)-vScore(a))[0]};
-function say(text,quiet){
+let sayN=0,unlocked=false;
+function unlockA(){if(unlocked||!SS)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u)}catch(e){}}
+['touchend','click','pointerup'].forEach(ev=>document.addEventListener(ev,unlockA,{once:true,passive:true}));
+function say(text,quiet,noVoice){
   if(!SS||typeof SpeechSynthesisUtterance==='undefined'){if(!quiet)toast('Bu tarayıcı sesli okumayı desteklemiyor. Safari ile aç.');return}
-  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=String(text).length>14?.95:.88;u.pitch=1;u.volume=1;
-  const v=bestV();if(v){u.voice=v;u.lang=v.lang}
-  if(SS.speaking||SS.pending)SS.cancel();
-  SS.resume();SS.speak(u);
-  setTimeout(()=>{if(!quiet&&!SS.speaking&&!SS.pending)toast('Ses gelmedi mi? iPhone sessiz modunu kapat ve sesi aç.')},900);
+  const my=++sayN,u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=String(text).length>14?.95:.88;u.pitch=1;u.volume=1;
+  const v=noVoice?null:bestV();if(v){u.voice=v;u.lang=v.lang}
+  u.onerror=e=>{if(!noVoice&&v&&my===sayN)say(text,quiet,true)};
+  const go=()=>{if(my!==sayN)return;try{SS.resume()}catch(e){}SS.speak(u);
+    setTimeout(()=>{if(my!==sayN)return;if(!SS.speaking&&!SS.pending){if(!noVoice&&v)say(text,quiet,true);else if(!quiet)toast('Ses gelmedi. Sessiz modu (yan düğme) ve Odak modunu kapat, sesi aç.')}},1100)};
+  if(SS.speaking||SS.pending){SS.cancel();setTimeout(go,60)}else go()
 }
 const elig=w=>(cat==='all'||catOf(w)===cat)&&(lvl==='Mix'||LV[w]===lvl)&&(view==='learn'?!K.includes(w)&&!U.includes(w):view==='practice'?(pAll||U.includes(w))&&!S.includes(w):U.includes(w));
 function nextFrom(w){const n=ord.length,i=ord.indexOf(w);for(let k=1;k<=n;k++){const c=ord[(i+k)%n];if(c!==w&&elig(c))return c}return null}
@@ -3471,7 +3475,7 @@ function renderSet(m,dk){dk.innerHTML='';const st=confirmR;
   <div class="srow"><div><b>Tüm ilerlemeyi sil</b><span>Bildiklerin, listelerin ve program silinir</span></div><button class="pill sbt dng" id="sdel">${st?'Emin misin? Dokun':'Sil'}</button></div>
   <div class="sc" style="text-align:center;margin-top:8px">Kelimeler · ${W.length} kelime</div></div>`;
   $('sth').onclick=()=>{$('th').click();setTimeout(render,50)};
-  if($('svo')){$('svo').onchange=()=>{KV=$('svo').value;try{localStorage.setItem('kv',KV)}catch(e){}say('Hello, how are you today?')};$('svt').onclick=()=>say('Hello, how are you today?')}
+  if($('svo')){$('svo').onchange=()=>{KV=$('svo').value;try{localStorage.setItem('kv',KV)}catch(e){}say('Hello, how are you today?')};$('svt').onclick=()=>{const v=bestV();toast('Ses: '+(v?v.name:'yok')+' · toplam '+V.length+' ses');say('Hello, how are you today?')}}
   $('sau').onclick=()=>{AUTO=!AUTO;try{localStorage.setItem('ka',AUTO?'1':'0')}catch(e){}render()};
   m.querySelectorAll('#slv button').forEach(b=>b.onclick=()=>{lvl=b.dataset.l;$('lv').value=lvl;render()});
   m.querySelectorAll('#spn button').forEach(b=>b.onclick=()=>{G.P.n=+b.dataset.n;save();render()});
