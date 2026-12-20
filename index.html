@@ -2777,7 +2777,7 @@ const SS=window.speechSynthesis;let V=[];
 const loadV=()=>{try{V=SS.getVoices()}catch(e){}};
 if(SS){loadV();SS.onvoiceschanged=loadV}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3000)}
-const vScore=v=>{let s=0;const n=v.name;if(/^en[-_]US/i.test(v.lang))s+=50;else if(/^en/i.test(v.lang))s+=20;else return -999;if(/Premium/i.test(n))s+=60;else if(/Enhanced|Gelişmiş/i.test(n))s+=40;if(/Siri/i.test(n))s+=35;if(/Ava|Evan|Nathan|Zoe|Allison|Samantha|Susan|Tom|Nicky/i.test(n))s+=10;if(/Eloquence|Bad News|Bells|Boing|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Albert|Fred|Junior|Kathy|Ralph|Grandma|Grandpa|Flo\b|Reed|Rocko|Sandy|Shelley|Eddy/i.test(n))s-=100;return s};
+const vScore=v=>{let s=0;const n=v.name;if(/^en[-_]US/i.test(v.lang))s+=50;else if(/^en/i.test(v.lang))s+=20;else return -999;if(/Premium/i.test(n))s+=60;else if(/Enhanced|Gelişmiş/i.test(n))s+=40;if(/Siri/i.test(n))s+=35;if(/Ava|Evan|Nathan|Zoe|Allison|Samantha|Susan|Tom|Nicky/i.test(n))s+=10;if(/Eloquence|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Organ|Princess|Superstar|Trinoids|Whisper|Wobble|Zarvox|Albert|Fred|Junior|Kathy|Ralph|Grandma|Grandpa|Flo\b|Reed|Rocko|Sandy|Shelley|Eddy/i.test(n))s-=1000;return s};
 let KV='';try{KV=localStorage.getItem('kv')||''}catch(e){}
 const bestV=()=>{if(!V.length)loadV();if(KV){const f=V.find(x=>x.name===KV);if(f)return f}return V.slice().sort((a,b)=>vScore(b)-vScore(a))[0]};
 let sayN=0,unlocked=false;
